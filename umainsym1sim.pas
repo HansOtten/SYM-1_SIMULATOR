@@ -36,7 +36,7 @@ uses
    Buttons, ExtCtrls, LCLtype, Menus, FileUtil, LCLIntf, LazSerial ;
 
   const
-    version = 'SYM-1 Simulator V0.1 Hans Otten 2026' ;
+    version = 'SYM-1 Simulator V0.1.1 Hans Otten 2026' ;
     maxbuf  = 64 ; {maximum number of multiparts in file }
 
  type
@@ -221,8 +221,9 @@ uses
     LED6: TImage;
     led1g: TImage;
     TTY_switch_off: TImage;
+    ImageKeypad: TImage;
     Keypad: TPaintBox;
-    Logo: TPaintBox;
+    ImageBoard: TImage;
     ldp1: TShape;
     ldp2: TShape;
     ldp3: TShape;
@@ -272,6 +273,7 @@ uses
     procedure ImagePB6SwOnClick(Sender: TObject);
     procedure ImagePB7SwOffClick(Sender: TObject);
     procedure ImagePB7SwOnClick(Sender: TObject);
+    procedure ImageBoardClick(Sender: TObject);
     procedure IrunClick(Sender: TObject);
     procedure istopClick(Sender: TObject);
     procedure KeypadMouseDown(Sender: TObject; Button: TMouseButton;
@@ -279,7 +281,6 @@ uses
     procedure KeypadMouseUp(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
     procedure KeypadPaint(Sender: TObject);
-    procedure LogoPaint(Sender: TObject);
     procedure MCassetteClick(Sender: TObject);
     procedure MCheckforUpdateClick(Sender: TObject);
     procedure MDebuggerClick(Sender: TObject);
@@ -363,46 +364,47 @@ uses
    usymboltable, usym1, ufilesave, ufileload, usettings, uconfig ;
 
 type
-  TKeyKind = (kkHex, kkFunction, kkShift, kkReset) ;
   TSYMkey = record
-    upper, lower : string ;
-    code         : integer ;
-    kind         : TKeyKind ;
+    code           : integer ;
+    x1, y1, x2, y2 : integer ; { place in the photo }
   end;
 
 const
   RefreshTime = 20000 ; { cycles between two updates of the display }
 
-  { the keypad of the SYM-1, upper text is with SHIFT }
-  SYMkeys : array[0..6, 0..3] of TSYMkey = (
-    ((upper: 'LD 1' ; lower: 'LD 2' ; code: SYMkeyLD2;  kind: kkFunction),
-     (upper: 'SAV 1'; lower: 'SAV 2'; code: SYMkeySAV2; kind: kkFunction),
-     (upper: ''     ; lower: 'RST'  ; code: SYMkeyRST;  kind: kkReset),
-     (upper: 'DEBUG'; lower: 'ON'   ; code: SYMkeyDEBUGON; kind: kkReset)),
-    ((upper: 'LD P' ; lower: 'GO'   ; code: SYMkeyGO;   kind: kkFunction),
-     (upper: 'SAV P'; lower: 'REG'  ; code: SYMkeyREG;  kind: kkFunction),
-     (upper: 'WP'   ; lower: 'MEM'  ; code: SYMkeyMEM;  kind: kkFunction),
-     (upper: 'DEBUG'; lower: 'OFF'  ; code: SYMkeyDEBUGOFF; kind: kkReset)),
-    ((upper: 'S DBL'; lower: 'CR'   ; code: SYMkeyCR;   kind: kkFunction),
-     (upper: '+'    ; lower: '-'    ; code: SYMkeyMINUS; kind: kkFunction),
-     (upper: '<'    ; lower: '>'    ; code: SYMkeyARROW; kind: kkFunction),
-     (upper: ''     ; lower: 'SHIFT'; code: SYMkeySHIFT; kind: kkShift)),
-    ((upper: 'CALC' ; lower: 'C'    ; code: $03; kind: kkHex),
-     (upper: 'DEP'  ; lower: 'D'    ; code: $0B; kind: kkHex),
-     (upper: 'EXEC' ; lower: 'E'    ; code: $13; kind: kkHex),
-     (upper: 'FILL' ; lower: 'F'    ; code: $1B; kind: kkHex)),
-    ((upper: 'JUMP' ; lower: '8'    ; code: $02; kind: kkHex),
-     (upper: 'VER'  ; lower: '9'    ; code: $0A; kind: kkHex),
-     (upper: 'ASCII'; lower: 'A'    ; code: $12; kind: kkHex),
-     (upper: 'B MOV'; lower: 'B'    ; code: $1A; kind: kkHex)),
-    ((upper: 'USR 4'; lower: '4'    ; code: $01; kind: kkHex),
-     (upper: 'USR 5'; lower: '5'    ; code: $09; kind: kkHex),
-     (upper: 'USR 6'; lower: '6'    ; code: $11; kind: kkHex),
-     (upper: 'USR 7'; lower: '7'    ; code: $19; kind: kkHex)),
-    ((upper: 'USR 0'; lower: '0'    ; code: $00; kind: kkHex),
-     (upper: 'USR 1'; lower: '1'    ; code: $08; kind: kkHex),
-     (upper: 'USR 2'; lower: '2'    ; code: $10; kind: kkHex),
-     (upper: 'USR 3'; lower: '3'    ; code: $18; kind: kkHex))) ;
+  { the keypad is a photo of a real one, SY VIM Model 1 from 1978 }
+  PhotoWidth  = 548 ;
+  PhotoHeight = 920 ;
+
+  SYMkeys : array[0..27] of TSYMkey = (
+    (code: SYMkeyLD2;       x1:  22; y1:  12; x2: 128; y2: 121),
+    (code: SYMkeySAV2;      x1: 154; y1:  12; x2: 262; y2: 121),
+    (code: SYMkeyRST;       x1: 286; y1:  12; x2: 393; y2: 121),
+    (code: SYMkeyDEBUGON;   x1: 417; y1:  16; x2: 524; y2:  94),
+    (code: SYMkeyGO;        x1:  22; y1: 143; x2: 128; y2: 250),
+    (code: SYMkeyREG;       x1: 154; y1: 143; x2: 262; y2: 250),
+    (code: SYMkeyMEM;       x1: 286; y1: 143; x2: 393; y2: 250),
+    (code: SYMkeyDEBUGOFF;  x1: 417; y1: 174; x2: 524; y2: 252),
+    (code: SYMkeyCR;        x1:  22; y1: 271; x2: 128; y2: 377),
+    (code: SYMkeyMINUS;     x1: 154; y1: 271; x2: 262; y2: 377),
+    (code: SYMkeyARROW;     x1: 286; y1: 271; x2: 393; y2: 377),
+    (code: SYMkeySHIFT;     x1: 417; y1: 271; x2: 524; y2: 377),
+    (code: $03;             x1:  22; y1: 412; x2: 128; y2: 517),
+    (code: $0B;             x1: 154; y1: 412; x2: 262; y2: 517),
+    (code: $13;             x1: 286; y1: 412; x2: 393; y2: 517),
+    (code: $1B;             x1: 417; y1: 412; x2: 524; y2: 517),
+    (code: $02;             x1:  22; y1: 541; x2: 128; y2: 645),
+    (code: $0A;             x1: 154; y1: 541; x2: 262; y2: 645),
+    (code: $12;             x1: 286; y1: 541; x2: 393; y2: 645),
+    (code: $1A;             x1: 417; y1: 541; x2: 524; y2: 645),
+    (code: $01;             x1:  22; y1: 669; x2: 128; y2: 774),
+    (code: $09;             x1: 154; y1: 669; x2: 262; y2: 774),
+    (code: $11;             x1: 286; y1: 669; x2: 393; y2: 774),
+    (code: $19;             x1: 417; y1: 669; x2: 524; y2: 774),
+    (code: $00;             x1:  22; y1: 799; x2: 128; y2: 902),
+    (code: $08;             x1: 154; y1: 799; x2: 262; y2: 902),
+    (code: $10;             x1: 286; y1: 799; x2: 393; y2: 902),
+    (code: $18;             x1: 417; y1: 799; x2: 524; y2: 902)) ;
 
 var
   LastPA, LastPB : integer ;
@@ -862,122 +864,58 @@ end;
 
 { ---- keypad ---- }
 
-const
-  KeypadBorder = 10 ;
-
-function KeyRect(row, column : integer) : TRect ;
-
-var
-  w, h : integer ;
-
+function KeyRect(const key : TSYMkey) : TRect ;
+{ place on the form }
 begin
-  w := (fSYM1SIM.Keypad.Width  - 2 * KeypadBorder) div 4 ;
-  h := (fSYM1SIM.Keypad.Height - 2 * KeypadBorder) div 7 ;
-  Result := Rect(KeypadBorder + column * w + 4, KeypadBorder + row * h + 4,
-                 KeypadBorder + (column + 1) * w - 4,
-                 KeypadBorder + (row + 1) * h - 4) ;
+  with fSYM1SIM.Keypad do
+    Result := Rect(key.x1 * Width  div PhotoWidth,
+                   key.y1 * Height div PhotoHeight,
+                   key.x2 * Width  div PhotoWidth,
+                   key.y2 * Height div PhotoHeight) ;
 end;
 
 procedure TfSYM1SIM.KeypadPaint(Sender: TObject);
 
-const
-  SYMorange = TColor($2D6FE8) ;
-  SYMwhite  = TColor($EEF4F6) ;
+{ the photo is ImageKeypad, here only a frame around the pressed key }
 
 var
-  row, column,
-  split         : integer ;
-  r             : TRect ;
-  face, ink     : TColor ;
-
-  procedure CenterText(const s : string; y1, y2, size : integer;
-                       ink : TColor) ;
-  begin
-    with Keypad.Canvas do
-      begin
-        Font.Color  := ink ;
-        Font.Height := -size ;
-        Font.Style  := [fsBold] ;
-        TextOut((r.Left + r.Right - TextWidth(s)) div 2,
-                (y1 + y2 - TextHeight(s)) div 2, s) ;
-      end;
-  end;
+  cnt : integer ;
+  r   : TRect ;
 
 begin
-  with Keypad.Canvas do
-    begin
-      Pen.Color := clBlack ;
-      Brush.Style := bsSolid ;
-      Brush.Color := SYMorange ;
-      Rectangle(0, 0, Keypad.Width, Keypad.Height) ;
-      for row := 0 to 6 do
-        for column := 0 to 3 do
-          with SYMkeys[row, column] do
+  for cnt := low(SYMkeys) to high(SYMkeys) do
+    if SYMkeys[cnt].code = KeyDrawn
+      then
+        begin
+          r := KeyRect(SYMkeys[cnt]) ;
+          with Keypad.Canvas do
             begin
-              r := KeyRect(row, column) ;
-              face := SYMwhite ;
-              ink  := TColor($303030) ;
-              if kind = kkShift
-                then
-                  begin
-                    face := SYMorange ;
-                    ink  := clWhite ;
-                  end;
-              if code = KeyDrawn
-                then
-                  face := TColor($A0C8D8) ;
-              Pen.Color   := clWhite ;
-              Brush.Style := bsSolid ;
-              Brush.Color := face ;
-              RoundRect(r.Left, r.Top, r.Right, r.Bottom, 8, 8) ;
               Brush.Style := bsClear ;
-              split := r.Top + (r.Bottom - r.Top) * 2 div 5 ;
-              if upper = ''
-                then
-                  CenterText(lower, r.Top, r.Bottom, 15, ink)
-              else if kind = kkReset
-                then
-                  begin
-                    CenterText(upper, r.Top, split + 4, 12, ink) ;
-                    CenterText(lower, split, r.Bottom, 15, ink) ;
-                  end
-              else
-                begin
-                  { shifted function in white on orange }
-                  Brush.Style := bsSolid ;
-                  Brush.Color := SYMorange ;
-                  FillRect(r.Left + 3, r.Top + 3, r.Right - 3, split) ;
-                  Brush.Style := bsClear ;
-                  CenterText(upper, r.Top + 3, split, 13, clWhite) ;
-                  if kind = kkHex
-                    then
-                      CenterText(lower, split, r.Bottom, 22, ink)
-                    else
-                      CenterText(lower, split, r.Bottom, 17, ink) ;
-                end;
+              Pen.Color := clYellow ;
+              Pen.Width := 4 ;
+              RoundRect(r.Left - 2, r.Top - 2, r.Right + 3, r.Bottom + 3, 14, 14) ;
             end;
-    end;
+        end;
 end;
 
 procedure TfSYM1SIM.KeypadMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 var
-  row, column : integer ;
+  cnt : integer ;
 begin
   if Button <> mbLeft
     then
       exit ;
-  for row := 0 to 6 do
-    for column := 0 to 3 do
-      if Types.PtInRect(KeyRect(row, column), Types.Point(X, Y))
-        then
-          begin
-            KeyOfMouse := SYMkeys[row, column].code ;
-            MouseOnKey := true ;
-            PressKey(KeyOfMouse) ;
-            KeyDrawn := KeyOfMouse ;
-            Keypad.Invalidate ;
-          end;
+  for cnt := low(SYMkeys) to high(SYMkeys) do
+    if Types.PtInRect(KeyRect(SYMkeys[cnt]), Types.Point(X, Y))
+      then
+        begin
+          KeyOfMouse := SYMkeys[cnt].code ;
+          MouseOnKey := true ;
+          PressKey(KeyOfMouse) ;
+          KeyDrawn := KeyOfMouse ;
+          Keypad.Invalidate ;
+        end;
 end;
 
 procedure TfSYM1SIM.KeypadMouseUp(Sender: TObject; Button: TMouseButton;
@@ -1030,23 +968,9 @@ begin
   end;
 end;
 
-procedure TfSYM1SIM.LogoPaint(Sender: TObject);
+procedure TfSYM1SIM.ImageBoardClick(Sender: TObject);
 begin
-  with Logo.Canvas do
-    begin
-      Pen.Color := clBlack ;
-      Brush.Style := bsSolid ;
-      Brush.Color := TColor($2E5A38) ;
-      RoundRect(0, 0, Logo.Width, Logo.Height, 12, 12) ;
-      Brush.Style := bsClear ;
-      Font.Color  := clWhite ;
-      Font.Style  := [fsBold] ;
-      Font.Height := -48 ;
-      TextOut((Logo.Width - TextWidth('SYM-1')) div 2, 18, 'SYM-1') ;
-      Font.Height := -16 ;
-      TextOut((Logo.Width - TextWidth('Synertek Systems 1978')) div 2, 88,
-              'Synertek Systems 1978') ;
-    end;
+  ShowMessage('SY VIM Model 1 from 1978, the rare first version of the SYM-1') ;
 end;
 
 procedure TfSYM1SIM.RefreshBoard;

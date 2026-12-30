@@ -25,7 +25,8 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MinorVersionNr Value="1"/>
-      <StringTable CompanyName="Hans Otten" LegalCopyright="MIT license Hans Otten" ProductVersion="0.1.0"/>
+      <RevisionNr Value="1"/>
+      <StringTable CompanyName="Hans Otten" LegalCopyright="MIT license Hans Otten" ProductVersion="0.1.1"/>
     </VersionInfo>
     <BuildModes Count="1">
       <Item1 Name="Default" Default="True"/>

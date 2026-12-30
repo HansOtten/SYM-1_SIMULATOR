@@ -30,6 +30,7 @@ program SYM1SIM;
 { SYM-1 Simulator change log
 
 V0.1 December 2026 First version, based upon the KIM-1 and TIM/Jolt simulators
+V0.1.1 December 2026 Photo of a SY VIM Model 1 on the form, also used for the keypad
 
   Shared with the KIM-1 and TIM/Jolt simulators. SYM1SIM, defined in the
   project options, selects the SYM-1 units in the uses clause:

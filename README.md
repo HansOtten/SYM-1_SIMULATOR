@@ -1,7 +1,11 @@
-# SYM-1 Simulator V0.1
+# SYM-1 Simulator V0.1.1
+
+![SYM-1 Simulator](SYM1SIM.png)
 
 Simulator of the Synertek SYM-1, built from the KIM-1 Simulator and the TIM/Jolt Simulator.
 Free Pascal and Lazarus, for Windows, Linux and macOS. Tested with Lazarus 3.0 on Linux.
+
+The photos of the board and the keypad are of a SY VIM Model 1 from 1978, the first version of the SYM-1.
 
 ## Build
 
