@@ -36,7 +36,7 @@ uses
    Buttons, ExtCtrls, LCLtype, Menus, FileUtil, LCLIntf, LazSerial ;
 
   const
-    version = 'SYM-1 Simulator V0.1.2 Hans Otten 2026' ;
+    version = 'SYM-1 Simulator V0.1.3 Hans Otten 2026' ;
     maxbuf  = 64 ; {maximum number of multiparts in file }
 
  type
@@ -373,38 +373,38 @@ const
   RefreshTime = 20000 ; { cycles between two updates of the display }
 
   { the keypad is a photo of a real one, SY VIM Model 1 from 1978 }
-  PhotoWidth  = 548 ;
-  PhotoHeight = 920 ;
+  PhotoWidth  = 543 ;
+  PhotoHeight = 918 ;
 
   SYMkeys : array[0..27] of TSYMkey = (
-    (code: SYMkeyLD2;       x1:  22; y1:  12; x2: 128; y2: 121),
-    (code: SYMkeySAV2;      x1: 154; y1:  12; x2: 262; y2: 121),
-    (code: SYMkeyRST;       x1: 286; y1:  12; x2: 393; y2: 121),
-    (code: SYMkeyDEBUGON;   x1: 417; y1:  16; x2: 524; y2:  94),
-    (code: SYMkeyGO;        x1:  22; y1: 143; x2: 128; y2: 250),
-    (code: SYMkeyREG;       x1: 154; y1: 143; x2: 262; y2: 250),
-    (code: SYMkeyMEM;       x1: 286; y1: 143; x2: 393; y2: 250),
-    (code: SYMkeyDEBUGOFF;  x1: 417; y1: 174; x2: 524; y2: 252),
-    (code: SYMkeyCR;        x1:  22; y1: 271; x2: 128; y2: 377),
-    (code: SYMkeyMINUS;     x1: 154; y1: 271; x2: 262; y2: 377),
-    (code: SYMkeyARROW;     x1: 286; y1: 271; x2: 393; y2: 377),
-    (code: SYMkeySHIFT;     x1: 417; y1: 271; x2: 524; y2: 377),
-    (code: $03;             x1:  22; y1: 412; x2: 128; y2: 517),
-    (code: $0B;             x1: 154; y1: 412; x2: 262; y2: 517),
-    (code: $13;             x1: 286; y1: 412; x2: 393; y2: 517),
-    (code: $1B;             x1: 417; y1: 412; x2: 524; y2: 517),
-    (code: $02;             x1:  22; y1: 541; x2: 128; y2: 645),
-    (code: $0A;             x1: 154; y1: 541; x2: 262; y2: 645),
-    (code: $12;             x1: 286; y1: 541; x2: 393; y2: 645),
-    (code: $1A;             x1: 417; y1: 541; x2: 524; y2: 645),
-    (code: $01;             x1:  22; y1: 669; x2: 128; y2: 774),
-    (code: $09;             x1: 154; y1: 669; x2: 262; y2: 774),
-    (code: $11;             x1: 286; y1: 669; x2: 393; y2: 774),
-    (code: $19;             x1: 417; y1: 669; x2: 524; y2: 774),
-    (code: $00;             x1:  22; y1: 799; x2: 128; y2: 902),
-    (code: $08;             x1: 154; y1: 799; x2: 262; y2: 902),
-    (code: $10;             x1: 286; y1: 799; x2: 393; y2: 902),
-    (code: $18;             x1: 417; y1: 799; x2: 524; y2: 902)) ;
+    (code: SYMkeyLD2;       x1:  20; y1:  15; x2: 128; y2: 120),
+    (code: SYMkeySAV2;      x1: 152; y1:  15; x2: 260; y2: 120),
+    (code: SYMkeyRST;       x1: 284; y1:  15; x2: 391; y2: 120),
+    (code: SYMkeyDEBUGON;   x1: 415; y1:  15; x2: 523; y2:  92),
+    (code: SYMkeyGO;        x1:  20; y1: 144; x2: 128; y2: 249),
+    (code: SYMkeyREG;       x1: 152; y1: 144; x2: 260; y2: 249),
+    (code: SYMkeyMEM;       x1: 284; y1: 144; x2: 391; y2: 249),
+    (code: SYMkeyDEBUGOFF;  x1: 415; y1: 171; x2: 523; y2: 249),
+    (code: SYMkeyCR;        x1:  20; y1: 274; x2: 128; y2: 378),
+    (code: SYMkeyMINUS;     x1: 152; y1: 274; x2: 260; y2: 378),
+    (code: SYMkeyARROW;     x1: 284; y1: 274; x2: 391; y2: 378),
+    (code: SYMkeySHIFT;     x1: 415; y1: 274; x2: 523; y2: 378),
+    (code: $03;             x1:  20; y1: 414; x2: 128; y2: 518),
+    (code: $0B;             x1: 152; y1: 414; x2: 260; y2: 518),
+    (code: $13;             x1: 284; y1: 414; x2: 391; y2: 518),
+    (code: $1B;             x1: 415; y1: 414; x2: 523; y2: 518),
+    (code: $02;             x1:  20; y1: 543; x2: 128; y2: 646),
+    (code: $0A;             x1: 152; y1: 543; x2: 260; y2: 646),
+    (code: $12;             x1: 284; y1: 543; x2: 391; y2: 646),
+    (code: $1A;             x1: 415; y1: 543; x2: 523; y2: 646),
+    (code: $01;             x1:  20; y1: 671; x2: 128; y2: 774),
+    (code: $09;             x1: 152; y1: 671; x2: 260; y2: 774),
+    (code: $11;             x1: 284; y1: 671; x2: 391; y2: 774),
+    (code: $19;             x1: 415; y1: 671; x2: 523; y2: 774),
+    (code: $00;             x1:  20; y1: 799; x2: 128; y2: 902),
+    (code: $08;             x1: 152; y1: 799; x2: 260; y2: 902),
+    (code: $10;             x1: 284; y1: 799; x2: 391; y2: 902),
+    (code: $18;             x1: 415; y1: 799; x2: 523; y2: 902)) ;
 
 var
   LastPA, LastPB : integer ;

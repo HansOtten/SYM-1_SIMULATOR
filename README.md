@@ -1,4 +1,4 @@
-# SYM-1 Simulator V0.1.2
+# SYM-1 Simulator V0.1.3
 
 ![SYM-1 Simulator](SYM1SIM.png)
 

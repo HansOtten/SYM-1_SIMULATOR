@@ -32,6 +32,7 @@ program SYM1SIM;
 V0.1 December 2026 First version, based upon the KIM-1 and TIM/Jolt simulators
 V0.1.1 December 2026 Photo of a SY VIM Model 1 on the form, also used for the keypad
 V0.1.2 December 2026 Choice between SUPERMON 1.0 and 1.1 in the settings
+V0.1.3 December 2026 Photo of the keypad aligned
 
   Shared with the KIM-1 and TIM/Jolt simulators. SYM1SIM, defined in the
   project options, selects the SYM-1 units in the uses clause:
