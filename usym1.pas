@@ -32,7 +32,7 @@ unit usym1;
 { The SYM-1: memory, 6532, three 6522's, keypad, display and cassette
 
   0000 - 7FFF RAM
-  8000 - 8FFF SUPERMON 1.1
+  8000 - 8FFF SUPERMON 1.1 or 1.0
   9000 - 9FFF RAM
   A000 - A3FF 6522 #1 (U25) application connector, cassette in, motor
   A400 - A5FF 6532    (U27) keypad, display, terminal, cassette out, timer
@@ -76,7 +76,7 @@ const
   aVIA2   = $A800 ;
   aVIA3   = $AC00 ;
 
-  { monitor entry points of SUPERMON 1.1 }
+  { monitor entry points, the same in SUPERMON 1.0 and 1.1 }
   INTCHR = $8A58 ; { terminal character in }
   TOUT   = $8AA0 ; { terminal character out }
   TSTAT  = $8B3C ; { terminal status }
@@ -121,6 +121,7 @@ var
   Idle        : boolean ;  { monitor waits for a character of the console }
   BasicInstalled,
   RaeInstalled : boolean ;
+  MonitorVersion : integer ; { 10 or 11 }
 
   { segments of the six digits, all segments lit since last ReadDisplay }
   Digits    : array[0..5] of byte ;
@@ -133,6 +134,8 @@ procedure OutChar(kar : char) ;
 
 { clear memory, load ROMs, power on reset }
 procedure ResetSYM ;
+{ SUPERMON 1.0 or 1.1, according to MonitorVersion }
+procedure LoadMonitorROM ;
 { RST key }
 procedure PressRST ;
 
@@ -146,6 +149,7 @@ uses
   u6502cpu, uconsole, umainsym1sim, udebugwindow, uprofiler, usettings ;
 
 const
+  {$I symmon10.inc }
   {$I symmon11.inc }
   {$I basicrom.inc }
   {$I raerom1.inc }
@@ -386,7 +390,7 @@ begin
       begin
         if PowerOnReset and (address >= $FF80)
           then
-            ReadMem := symmon11[$0F80 + (address and $7F)]
+            ReadMem := memory[$8F80 + (address and $7F)]
           else
             ReadMem := memory[address] ;
         exit ;
@@ -658,6 +662,19 @@ begin
   Reset6502 ;
 end;
 
+procedure LoadMonitorROM ;
+var
+  cnt : integer ;
+begin
+  if MonitorVersion = 10
+    then
+      for cnt := 0 to symmon10size - 1 do
+        memory[symmon10load + cnt] := symmon10[cnt]
+    else
+      for cnt := 0 to symmon11size - 1 do
+        memory[symmon11load + cnt] := symmon11[cnt] ;
+end;
+
 procedure ResetSYM ;
 var
   cnt : integer ;
@@ -673,8 +690,7 @@ begin
   Processor_Status := Interruptbit ;
   { load ROMs }
   LoadSYMConfig ;
-  for cnt := 0 to symmon11size - 1 do
-    memory[symmon11load + cnt] := symmon11[cnt] ;
+  LoadMonitorROM ;
   if BasicInstalled
     then
       for cnt := 0 to basicromsize - 1 do
@@ -704,6 +720,7 @@ initialization
   RIOT.InputB := @RIOTInputB ;
   BasicInstalled := true ;
   RaeInstalled   := true ;
+  MonitorVersion := 11 ;
   KeyNow := SYMnokey ;
 
 finalization

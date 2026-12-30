@@ -34,6 +34,7 @@ type
     cbRae: TCheckBox;
     gbRoms: TGroupBox;
     rgColors: TRadioGroup;
+    rgMonitor: TRadioGroup;
     SelectDefaultDirectoryDialog: TSelectDirectoryDialog;
     procedure bEditColorsClick(Sender: TObject);
     procedure bexitClick(Sender: TObject);
@@ -69,6 +70,7 @@ begin
   try
     BasicInstalled := Ini.ReadBool('SYM1', 'Basic', true) ;
     RaeInstalled   := Ini.ReadBool('SYM1', 'Rae', true) ;
+    MonitorVersion := Ini.ReadInteger('SYM1', 'Monitor', 11) ;
   finally
     Ini.Free ;
   end;
@@ -90,6 +92,11 @@ begin
   cbSlowDown.Checked := GetSlowDown ;
   cbBasic.Checked := BasicInstalled ;
   cbRae.Checked   := RaeInstalled ;
+  if MonitorVersion = 10
+    then
+      rgMonitor.ItemIndex := 1
+    else
+      rgMonitor.ItemIndex := 0 ;
   IsLoading := false ;
   ApplyColors ;
 end;
@@ -199,6 +206,11 @@ begin
   try
     Ini.WriteBool('SYM1', 'Basic', cbBasic.Checked) ;
     Ini.WriteBool('SYM1', 'Rae', cbRae.Checked) ;
+    if rgMonitor.ItemIndex = 1
+      then
+        Ini.WriteInteger('SYM1', 'Monitor', 10)
+      else
+        Ini.WriteInteger('SYM1', 'Monitor', 11) ;
   finally
     Ini.Free ;
   end;

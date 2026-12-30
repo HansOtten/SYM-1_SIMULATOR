@@ -22,19 +22,22 @@ procedure Chk(const n:string; ok:boolean; const x:string);
 begin if ok then inc(pass) else inc(fail); writeln(BoolToStr(ok,'ok   ','FAIL '),n,'  ',x) end;
 function Has(const s,t:string):boolean; begin Has:=pos(t,s)>0 end;
 var r:string; i:integer; c0:int64; dur:string;
+function Pat(j:integer):byte;
+{ SUPERMON 1.0 can not load the byte 2F in KIM format, see the README }
+begin Pat:=(j*7+3) and $FF; if (MonitorVersion=10) and (Pat=$2F) then Pat:=$2E end;
 procedure Tape(const n,sv,ld:string);
 var j:integer; bad:integer; c1:int64;
 begin
-  for j:=0 to 511 do memory[$0400+j]:=(j*7+3) and $FF;
+  for j:=0 to 511 do memory[$0400+j]:=Pat(j);
   Cassette.NewTape; r:=Run(sv,2000000000); c1:=Cassette.LengthSeconds;
   Chk(n+' save',not Has(r,'ER'),r+' tape '+IntToStr(c1)+' s');
   for j:=0 to 511 do memory[$0400+j]:=0;
   Cassette.Rewind; r:=Run(ld,2000000000); bad:=0;
-  for j:=0 to 511 do if memory[$0400+j]<>(j*7+3) and $FF then inc(bad);
+  for j:=0 to 511 do if memory[$0400+j]<>Pat(j) then inc(bad);
   Chk(n+' load',(bad=0) and not Has(r,'ER'),r+' bad '+IntToStr(bad));
   Cassette.SaveWav('t.wav'); for j:=0 to 511 do memory[$0400+j]:=0;
   Cassette.LoadWav('t.wav'); r:=Run(ld,2000000000); bad:=0;
-  for j:=0 to 511 do if memory[$0400+j]<>(j*7+3) and $FF then inc(bad);
+  for j:=0 to 511 do if memory[$0400+j]<>Pat(j) then inc(bad);
   Chk(n+' via WAV',(bad=0) and not Has(r,'ER'),r+' bad '+IntToStr(bad));
 end;
 procedure Poke(a:integer; const h:string); var j:integer;
@@ -45,6 +48,8 @@ begin
   Application.CreateForm(TFdebugwindow, Fdebugwindow);
   Application.CreateForm(TFwatchBreak, FwatchBreak); Application.CreateForm(TFprofiler, Fprofiler);
   Reset_VT; AssignFile(SaveTextFile,'cap.txt'); Rewrite(SaveTextFile); SaveTextOpen:=true;
+  { parameter 10 or 11: version of the monitor }
+  MonitorVersion:=StrToIntDef(ParamStr(1),11); LoadMonitorROM; PressRST; writeln('SUPERMON ',MonitorVersion);
   TTY_on:=true;
   r:=Run('',5000000); Chk('log on',Has(r,'.'),r);
   r:=Run('D200'#13'A94120478A60'#13,5000000); Chk('deposit',memory[$200]=$A9,r);
@@ -54,6 +59,11 @@ begin
   r:=Run('B400,200-20F'#13,5000000); Chk('block move',memory[$400]=$A9,r);
   r:=Run('Z'#13,5000000); Chk('error',Has(r,'ER'),r);
   Tape('KIM format','S11,400-5FF'#13,'L11'#13); Tape('high speed','S22,400-5FF'#13,'L22'#13);
+  { data with 2F in KIM format: good in 1.1, checksum error CC in 1.0 }
+  Poke($400,'010203042F05060708'); Cassette.NewTape; Run('S11,400-408'#13,2000000000); Poke($400,'000000000000000000');
+  Cassette.Rewind; r:=Run('L11'#13,2000000000);
+  if MonitorVersion=10 then Chk('2F ends KIM tape in 1.0',Has(r,'ER CC') and (memory[$405]=0),r)
+  else Chk('2F in KIM tape',(memory[$404]=$2F) and (memory[$408]=8) and not Has(r,'ER'),r);
   { BRK, IRQ from VIA T1 , NMI trace }
   Poke($200,'A200E8E800EA'); r:=Run('G200'#13,5000000); Chk('BRK',Has(r,'0204,0')or Has(r,'0205,0'),r);
   r:=Run('R'#13#13,5000000); Chk('registers',Has(r,'P'),r);

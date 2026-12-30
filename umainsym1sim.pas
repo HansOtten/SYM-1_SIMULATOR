@@ -36,7 +36,7 @@ uses
    Buttons, ExtCtrls, LCLtype, Menus, FileUtil, LCLIntf, LazSerial ;
 
   const
-    version = 'SYM-1 Simulator V0.1.1 Hans Otten 2026' ;
+    version = 'SYM-1 Simulator V0.1.2 Hans Otten 2026' ;
     maxbuf  = 64 ; {maximum number of multiparts in file }
 
  type
