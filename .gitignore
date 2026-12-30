@@ -1,0 +1,9 @@
+lib/
+backup/
+*.lps
+*.exe
+/SYM1SIM
+/test/symtest
+/test/*.res
+/test/cap.txt
+/test/t.wav
