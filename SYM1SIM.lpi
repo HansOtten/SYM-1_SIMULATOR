@@ -18,6 +18,7 @@
         <TextName Value="SYM1SIM.Hans.Otten"/>
         <TextDesc Value="SYM-1 Simulator"/>
       </XPManifest>
+      <Icon Value="0"/>
       <Resources Count="1">
         <Resource_0 FileName="Hack-VT100-Regular.ttf" Type="RCDATA" ResourceName="HACK-VT100-REGULAR"/>
       </Resources>

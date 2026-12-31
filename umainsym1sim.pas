@@ -1415,7 +1415,7 @@ end;
 { ---- menus ---- }
 
 const
-  SYM1page = 'http://retro.hansotten.nl/6502-sbc/synertek-sym-ktm/sym-1/' ;
+  SYM1page = 'http://retro.hansotten.nl/6502-sbc/synertek-sym-ktm/sym-1/sym-1-simulator/' ;
 
 procedure TfSYM1SIM.MCheckforUpdateClick(Sender: TObject);
 begin

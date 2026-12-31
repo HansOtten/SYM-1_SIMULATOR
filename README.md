@@ -2,14 +2,14 @@
 
 ![SYM-1 Simulator](SYM1SIM.png)
 
-Simulator of the Synertek SYM-1, built from the KIM-1 Simulator and the TIM/Jolt Simulator.
-Free Pascal and Lazarus, for Windows, Linux and macOS. Tested with Lazarus 3.0 on Linux.
+Simulator of the Synertek SYM-1, family member of the KIM-1 Simulator and the TIM/Jolt Simulator.
+Free Pascal and Lazarus, for Windows, Linux and macOS.
 
 The photos of the board and the keypad are of a SY VIM Model 1 from 1978, the first version of the SYM-1.
 
 ## Build
 
-Packages needed, the same as for the other simulators: LazSerialPort, BGRABitmapPack, SynEdit, LCL.
+Packages needed, the same as for the other simulators: LazSerialPort, BGRABitmapPack.
 Open `SYM1SIM.lpi` in Lazarus, or: `lazbuild SYM1SIM.lpi`
 
 `SYM1SIM` is defined in the project options, it selects the SYM-1 units in the shared sources.
@@ -63,9 +63,7 @@ Save, then choose Rewind in the menu Cassette, then load. The tape can be saved 
 - write protect of user RAM (system RAM is protected)
 - the oscilloscope display, the KTM-2 terminal and disk systems
 
-## Test
 
-`test/symtest.lpi` runs 24 checks, parameter 10 or 11 selects the monitor: monitor commands, both cassette formats, WAV files, trace, interrupts, BASIC and RAE.
 
 ## ROMs and license
 
